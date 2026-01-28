@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jules Frémondière | Ingénieur du Son</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Font Classes */
+        .font-fl { font-family: 'Arial', sans-serif; }
+        .font-ableton { font-family: 'Jost', 'Futura', 'Inter', sans-serif; } /* Jost is close to Ableton's geometric style */
+        .font-protools { font-family: 'Avenir Next', 'Avenir', 'Helvetica Neue', sans-serif; }
+        .font-rx { font-family: 'Montserrat', sans-serif; }
+
+        /* Transitions smoother */
+        body {
+            transition: background-color 0.5s ease, color 0.3s ease;
+        }
+        .theme-element {
+            transition: all 0.4s ease;
+        }
+
+        /* Scanline effect for generic tech feel */
+        .scanlines {
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.3;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100,100,100,0.5);
+            border-radius: 4px;
+        }
+
+        /* Range Slider Styling per theme handled in JS/Tailwind, but base here */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+        }
+        
+        /* Floating Menu Blur */
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Fix text sizing consistency */
+        h1, h2, h3, p, span, div {
+            font-size-adjust: 0.5; /* Experimental support to normalize visual size */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen font-fl overflow-x-hidden selection:bg-opacity-30">
+
+    <div id="scanlines" class="scanlines hidden"></div>
+
+    <!-- HEADER / TOP BAR -->
+    <header class="fixed top-0 w-full z-40 p-4 flex justify-center items-center pointer-events-none">
+        <!-- Timecode Display -->
+        <div class="glass-panel px-6 py-2 rounded-full border border-opacity-20 bg-black bg-opacity-40 border-white shadow-lg pointer-events-auto">
+            <span id="time-display" class="text-xl tracking-widest font-mono font-bold text-red-500 tabular-nums">
+                12:00:00
+            </span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-4 pt-24 pb-32 max-w-5xl relative z-20">
+        
+        <!-- Hero Section -->
+        <section class="text-center mb-16 space-y-6">
+            <div class="inline-block relative group cursor-default">
+                <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-2 theme-element leading-tight">
+                    Jules Frémondière
+                </h1>
+                <div class="h-1 w-0 group-hover:w-full transition-all duration-500 bg-current mx-auto opacity-50"></div>
+            </div>
+            <p class="text-xl md:text-2xl opacity-80 font-light tracking-wide theme-element h-8">
+                Ingénieur du son polyvalent
+            </p>
+        </section>
+
+        <!-- Dynamic Grid Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            
+            <!-- Left Column: Audio Visualizer / Stats -->
+            <div class="md:col-span-4 space-y-6">
+                <!-- Card: Audio Monitor -->
+                <div class="theme-card bg-opacity-10 bg-white border border-white border-opacity-10 rounded-xl p-6 backdrop-blur-sm shadow-xl relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-current to-transparent opacity-50"></div>
+                    <h3 class="text-sm uppercase tracking-widest opacity-60 mb-4 font-bold">Signal Flow</h3>
+                    
+                    <div class="flex justify-between items-end h-24 gap-1 mb-2" id="visualizer-bars">
+                        <!-- Bars generated by JS -->
+                    </div>
+                    <div class="flex justify-between text-xs opacity-40 font-mono">
+                        <span>20Hz</span>
+                        <span>1kHz</span>
+                        <span>20kHz</span>
+                    </div>
+                </div>
+
+                <!-- Card: Skills Faders -->
+                <div class="theme-card bg-opacity-10 bg-white border border-white border-opacity-10 rounded-xl p-6 backdrop-blur-sm shadow-xl">
+                    <h3 class="text-sm uppercase tracking-widest opacity-60 mb-6 font-bold">Niveaux de Compétence</h3>
+                    
+                    <div class="space-y-5">
+                        <div class="group">
+                            <div class="flex justify-between text-xs mb-1 opacity-80">
+                                <span>Mixage</span>
+                                <span>90%</span>
+                            </div>
+                            <div class="h-2 w-full bg-black bg-opacity-30 rounded-full overflow-hidden">
+                                <div class="h-full w-[90%] theme-fill rounded-full transition-all duration-1000 ease-out origin-left scale-x-0 group-hover:scale-x-100"></div>
+                            </div>
+                        </div>
+                        <div class="group">
+                            <div class="flex justify-between text-xs mb-1 opacity-80">
+                                <span>Sound Design</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="h-2 w-full bg-black bg-opacity-30 rounded-full overflow-hidden">
+                                <div class="h-full w-[85%] theme-fill rounded-full transition-all duration-1000 delay-100 ease-out origin-left scale-x-0 group-hover:scale-x-100"></div>
+                            </div>
+                        </div>
+                        <div class="group">
+                            <div class="flex justify-between text-xs mb-1 opacity-80">
+                                <span>Mastering</span>
+                                <span>75%</span>
+                            </div>
+                            <div class="h-2 w-full bg-black bg-opacity-30 rounded-full overflow-hidden">
+                                <div class="h-full w-[75%] theme-fill rounded-full transition-all duration-1000 delay-200 ease-out origin-left scale-x-0 group-hover:scale-x-100"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Projects / Description -->
+            <div class="md:col-span-8 space-y-6">
+                <!-- About Card -->
+                <div class="theme-card bg-opacity-10 bg-white border border-white border-opacity-10 rounded-xl p-8 backdrop-blur-sm shadow-xl min-h-[200px]">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                        <span class="theme-icon-color opacity-80">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c-5.5 0-10 4.5-10 10s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z"/><path d="M12 6v6l4 2"/></svg>
+                        </span>
+                        À Propos
+                    </h2>
+                    <p class="text-lg leading-relaxed opacity-90 theme-text-content">
+                        Passionné par la texture sonore et l'immersion, je navigue entre la technique pure et la créativité artistique. Mon approche s'adapte à votre univers, que ce soit pour de la post-production, de la création musicale ou du design sonore interactif.
+                    </p>
+                </div>
+
+                <!-- Featured Project -->
+                <div class="theme-card bg-opacity-10 bg-white border border-white border-opacity-10 rounded-xl p-8 backdrop-blur-sm shadow-xl">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <h2 class="text-2xl font-bold">Projets Récents</h2>
+                        <button class="text-sm px-4 py-2 border border-current rounded hover:bg-white hover:bg-opacity-10 transition mt-2 md:mt-0">
+                            Voir le catalogue
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Project Item 1 -->
+                        <div class="p-4 rounded-lg bg-black bg-opacity-20 hover:bg-opacity-30 transition cursor-pointer border border-transparent hover:border-white hover:border-opacity-20 group">
+                            <div class="h-32 w-full bg-gray-700 rounded mb-3 overflow-hidden relative">
+                                <!-- Placeholder waveform -->
+                                <div class="absolute inset-0 flex items-center justify-center text-xs opacity-50">WAVEFORM</div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
+                            </div>
+                            <h4 class="font-bold group-hover:text-current transition-colors">Documentaire "Échos"</h4>
+                            <p class="text-xs opacity-60 mt-1">Mixage 5.1 & Sound Design</p>
+                        </div>
+                        <!-- Project Item 2 -->
+                        <div class="p-4 rounded-lg bg-black bg-opacity-20 hover:bg-opacity-30 transition cursor-pointer border border-transparent hover:border-white hover:border-opacity-20 group">
+                            <div class="h-32 w-full bg-gray-700 rounded mb-3 overflow-hidden relative">
+                                <div class="absolute inset-0 flex items-center justify-center text-xs opacity-50">SPECTROGRAM</div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
+                            </div>
+                            <h4 class="font-bold group-hover:text-current transition-colors">Podcast "Futur Simple"</h4>
+                            <p class="text-xs opacity-60 mt-1">Montage & Nettoyage Spectral</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FLOATING THEME MENU -->
+    <nav class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+        <div class="glass-panel p-2 rounded-2xl border border-white border-opacity-20 bg-black bg-opacity-60 shadow-2xl flex space-x-2 overflow-x-auto max-w-[95vw]">
+            <button onclick="setTheme('fl')" class="theme-btn relative group px-4 py-3 rounded-xl transition-all duration-300 hover:bg-white hover:bg-opacity-10 flex flex-col items-center min-w-[70px]">
+                <div class="w-8 h-8 rounded-full bg-[#f08c35] mb-1 shadow-lg group-hover:scale-110 transition-transform flex items-center justify-center text-white font-bold text-xs">FL</div>
+                <span class="text-[10px] uppercase font-bold tracking-wider opacity-70 group-hover:opacity-100">Fruity</span>
+            </button>
+            
+            <button onclick="setTheme('ableton')" class="theme-btn relative group px-4 py-3 rounded-xl transition-all duration-300 hover:bg-white hover:bg-opacity-10 flex flex-col items-center min-w-[70px]">
+                <div class="w-8 h-8 rounded-sm bg-[#808080] mb-1 shadow-lg group-hover:scale-110 transition-transform flex items-center justify-center text-black font-bold text-xs border border-white border-opacity-30">Ab</div>
+                <span class="text-[10px] uppercase font-bold tracking-wider opacity-70 group-hover:opacity-100">Live</span>
+            </button>
+            
+            <button onclick="setTheme('protools')" class="theme-btn relative group px-4 py-3 rounded-xl transition-all duration-300 hover:bg-white hover:bg-opacity-10 flex flex-col items-center min-w-[70px]">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#6232a8] to-[#2d0a5e] mb-1 shadow-lg group-hover:scale-110 transition-transform flex items-center justify-center text-white font-bold text-xs">PT</div>
+                <span class="text-[10px] uppercase font-bold tracking-wider opacity-70 group-hover:opacity-100">Pro</span>
+            </button>
+            
+            <button onclick="setTheme('rx')" class="theme-btn relative group px-4 py-3 rounded-xl transition-all duration-300 hover:bg-white hover:bg-opacity-10 flex flex-col items-center min-w-[70px]">
+                <div class="w-8 h-8 rounded bg-[#1e2a38] border border-[#3ba0e6] mb-1 shadow-lg group-hover:scale-110 transition-transform flex items-center justify-center text-[#3ba0e6] font-bold text-xs">RX</div>
+                <span class="text-[10px] uppercase font-bold tracking-wider opacity-70 group-hover:opacity-100">Repair</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // --- 1. CLOCK FUNCTION ---
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            // If you wanted frames/ms, we could add it, but standard HH:MM:SS is cleaner for "Heure Actuelle"
+            document.getElementById('time-display').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime(); // init immediately
+
+        // --- 2. THEME MANAGER ---
+        const body = document.body;
+        const scanlines = document.getElementById('scanlines');
+        const visualizerBars = document.getElementById('visualizer-bars');
+
+        // Theme Configuration Object
+        const themes = {
+            fl: {
+                fontClass: 'font-fl',
+                bg: 'bg-[#2d3033]', // Dark FL Gray
+                text: 'text-[#d4d4d4]',
+                accent: '#f08c35', // FL Orange
+                secondary: '#5f7166', // FL Greenish Rack
+                cardBg: 'bg-[#3b3e42]',
+                scanlines: false,
+                barColor: 'bg-[#b8d655]' // FL Mixer Green
+            },
+            ableton: {
+                fontClass: 'font-ableton',
+                bg: 'bg-[#bfbfbf]', // Lighter Ableton Grey (Mid-Light)
+                text: 'text-[#1a1a1a]', // Dark text for contrast
+                accent: '#ffbf00', // Ableton Yellow/Orange selection
+                secondary: '#808080',
+                cardBg: 'bg-[#dcdcdc]', // Even lighter for cards
+                scanlines: false,
+                barColor: 'bg-[#24b0ba]' // Ableton Blue
+            },
+            protools: {
+                fontClass: 'font-protools',
+                bg: 'bg-[#1a1a1a]', // Deep Dark
+                text: 'text-[#e0e0e0]',
+                accent: '#6232a8', // Avid Purple
+                secondary: '#2a2a2a',
+                cardBg: 'bg-[#262626]',
+                scanlines: false,
+                barColor: 'bg-[#40b535]' // Classic Meter Green
+            },
+            rx: {
+                fontClass: 'font-rx',
+                bg: 'bg-[#0b0f14]', // Very dark blue/black
+                text: 'text-[#e6f1f7]',
+                accent: '#3ba0e6', // RX Blue
+                secondary: '#1e2a38',
+                cardBg: 'bg-[#151c24]',
+                scanlines: true, // Tech feel
+                barColor: 'bg-gradient-to-t from-[#ff6b6b] to-[#ffd93d]' // Spectral look
+            }
+        };
+
+        // --- 3. VISUALIZER GENERATOR ---
+        function generateBars() {
+            visualizerBars.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'w-2 rounded-t-sm transition-all duration-300 ease-out visualizer-bar';
+                bar.style.height = Math.floor(Math.random() * 80 + 20) + '%';
+                visualizerBars.appendChild(bar);
+            }
+        }
+        generateBars();
+        
+        // Animate Visualizer
+        setInterval(() => {
+            const bars = document.querySelectorAll('.visualizer-bar');
+            bars.forEach(bar => {
+                bar.style.height = Math.floor(Math.random() * 80 + 10) + '%';
+            });
+        }, 200);
+
+        function setTheme(themeName) {
+            const theme = themes[themeName];
+            
+            // 1. Remove old font classes
+            body.classList.remove('font-fl', 'font-ableton', 'font-protools', 'font-rx');
+            
+            // 2. Add new font class
+            body.classList.add(theme.fontClass);
+
+            // 3. Handle Colors manually via Style injection for specificity
+            // We use inline styles for dynamic variable overriding to ensure smooth transitions
+            
+            // Background & Text
+            if (themeName === 'ableton') {
+                body.style.backgroundColor = '#bfbfbf';
+                body.style.color = '#1a1a1a';
+            } else if (themeName === 'fl') {
+                body.style.backgroundColor = '#2d3033';
+                body.style.color = '#d4d4d4';
+            } else if (themeName === 'protools') {
+                body.style.backgroundColor = '#1e1e1e'; // Slightly lighter than pure black
+                body.style.color = '#e0e0e0';
+            } else if (themeName === 'rx') {
+                body.style.backgroundColor = '#0b0f14';
+                body.style.color = '#e6f1f7';
+            }
+
+            // Cards Backgrounds
+            const cards = document.querySelectorAll('.theme-card');
+            cards.forEach(card => {
+                if (themeName === 'ableton') {
+                    card.classList.remove('bg-white', 'border-white');
+                    card.style.backgroundColor = '#a0a0a0'; // Darker gray card on light gray bg
+                    card.style.borderColor = 'rgba(0,0,0,0.1)';
+                    card.style.color = '#000';
+                } else {
+                    card.style.backgroundColor = ''; // Reset to default class
+                    card.classList.add('bg-white'); // Ensure default is back
+                    card.style.borderColor = '';
+                    card.style.color = '';
+                    
+                    if(themeName === 'rx') {
+                        card.style.backgroundColor = 'rgba(59, 160, 230, 0.05)';
+                        card.style.borderColor = 'rgba(59, 160, 230, 0.3)';
+                    }
+                }
+            });
+
+            // Accent Colors (Progress bars / Icons)
+            const fills = document.querySelectorAll('.theme-fill');
+            fills.forEach(fill => {
+                fill.style.backgroundColor = theme.accent;
+            });
+
+            const icons = document.querySelectorAll('.theme-icon-color');
+            icons.forEach(icon => {
+                icon.style.color = theme.accent;
+            });
+
+            // Visualizer Bars
+            const bars = document.querySelectorAll('.visualizer-bar');
+            bars.forEach(bar => {
+                // Check if gradient
+                if (theme.barColor.includes('gradient')) {
+                    bar.className = `w-2 rounded-t-sm transition-all duration-300 ease-out visualizer-bar ${theme.barColor}`;
+                    bar.style.backgroundColor = '';
+                } else {
+                     // Clean previous gradient classes if any
+                    bar.className = 'w-2 rounded-t-sm transition-all duration-300 ease-out visualizer-bar';
+                    // Extract color hex from tailwind class map or use raw hex
+                    // Since we used classes in config but raw hex for logic, let's just apply raw hex for simplicity
+                    // Mapping bar colors manually for JS application:
+                    if(themeName === 'fl') bar.style.backgroundColor = '#b8d655';
+                    if(themeName === 'ableton') bar.style.backgroundColor = '#24b0ba';
+                    if(themeName === 'protools') bar.style.backgroundColor = '#40b535';
+                    if(themeName === 'rx') {
+                         bar.style.background = 'linear-gradient(to top, #3ba0e6, #ffffff)';
+                    }
+                }
+            });
+
+            // Scanlines
+            if (theme.scanlines) {
+                scanlines.classList.remove('hidden');
+            } else {
+                scanlines.classList.add('hidden');
+            }
+
+            // Time Display Color
+            const timeDisplay = document.getElementById('time-display');
+            if (themeName === 'fl') timeDisplay.className = "text-xl tracking-widest font-mono font-bold text-[#f08c35] tabular-nums";
+            if (themeName === 'ableton') timeDisplay.className = "text-xl tracking-widest font-mono font-bold text-black tabular-nums";
+            if (themeName === 'protools') timeDisplay.className = "text-xl tracking-widest font-mono font-bold text-[#40b535] tabular-nums";
+            if (themeName === 'rx') timeDisplay.className = "text-xl tracking-widest font-mono font-bold text-[#3ba0e6] tabular-nums";
+        }
+
+        // Initialize default
+        setTheme('fl');
+
+    </script>
+</body>
+</html>
